@@ -1,51 +1,241 @@
 from flask import Flask, render_template, request
 import PyPDF2
+import os
+import re
 import webbrowser
-import threading
+from threading import Timer
+
 
 app = Flask(__name__)
 
-# Job role skills database
+
 job_roles = {
-    "Python Developer": ["python", "django", "sql", "git"],
-    "Web Developer": ["html", "css", "javascript", "react"],
-    "Data Analyst": ["python", "excel", "sql", "power bi"],
-    "Java Developer": ["java", "spring", "mysql", "git"]
+
+    "Python Developer": [
+        "python",
+        "django",
+        "flask",
+        "fastapi",
+        "sql",
+        "mysql",
+        "postgresql",
+        "git",
+        "github",
+        "rest api",
+        "html",
+        "css",
+        "javascript",
+        "docker",
+        "aws",
+        "kubernetes",
+        "pandas",
+        "numpy",
+        "pytest"
+    ],
+
+    "Web Developer": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "node.js",
+        "express",
+        "bootstrap",
+        "tailwind",
+        "git",
+        "github",
+        "rest api",
+        "sql",
+        "mysql",
+        "mongodb",
+        "docker",
+        "aws",
+        "typescript",
+        "figma",
+        "responsive design"
+    ],
+
+    "Data Analyst": [
+        "python",
+        "sql",
+        "excel",
+        "power bi",
+        "tableau",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "seaborn",
+        "statistics",
+        "data visualization",
+        "mysql",
+        "postgresql",
+        "power query",
+        "pivot tables",
+        "data cleaning",
+        "data analysis",
+        "git",
+        "jupyter"
+    ],
+
+    "Java Developer": [
+        "java",
+        "spring",
+        "spring boot",
+        "hibernate",
+        "mysql",
+        "sql",
+        "git",
+        "github",
+        "rest api",
+        "maven",
+        "docker",
+        "junit",
+        "microservices",
+        "jdbc",
+        "servlets",
+        "jsp",
+        "aws",
+        "mongodb",
+        "kafka"
+    ]
+
 }
 
 
-# Function to extract text from PDF
 def extract_text_from_pdf(file):
+
     reader = PyPDF2.PdfReader(file)
+
     text = ""
+
     for page in reader.pages:
-        text += page.extract_text()
+
+        page_text = page.extract_text()
+
+        if page_text:
+
+            text += page_text + " "
+
     return text.lower()
+
+
+def skill_exists(skill, resume_text):
+
+    pattern = (
+        r"(?<!\w)"
+        + re.escape(skill.lower())
+        + r"(?!\w)"
+    )
+
+    return re.search(
+        pattern,
+        resume_text
+    ) is not None
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+
     score = None
+
     matched = []
+
     missing = []
 
+    role_selected = ""
+
+
     if request.method == "POST":
-        role = request.form["role"](resume)
-            required_skills = job_roles[role]
 
-            for skill in required_skills:
-                if skill in resume_text:
-                    matched.append(skill)
-                else:
-                    missing.append(skill)
+        role_selected = request.form.get("role")
 
-            score = int((len(matched) / len(required_skills)) * 100)
+        file = request.files.get("resume")
 
-    return render_template("index.html",
-                           score=score,
-                           matched=matched,
-                           missing=missing)
+
+        if file and role_selected in job_roles:
+
+            try:
+
+                resume_text = extract_text_from_pdf(file)
+
+
+                required_skills = job_roles[role_selected]
+
+
+                for skill in required_skills:
+
+                    if skill_exists(
+                        skill,
+                        resume_text
+                    ):
+
+                        matched.append(skill)
+
+                    else:
+
+                        missing.append(skill)
+
+
+                if required_skills:
+
+                    score = int(
+                        (
+                            len(matched) /
+                            len(required_skills)
+                        ) * 100
+                    )
+
+
+            except Exception as e:
+
+                print(
+                    "Error:",
+                    e
+                )
+
+
+    return render_template(
+
+        "index.html",
+
+        score=score,
+
+        matched=matched,
+
+        missing=missing,
+
+        role_selected=role_selected
+
+    )
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+
+    port = int(
+        os.environ.get(
+            "PORT",
+            5000
+        )
+    )
+
+
+    # Automatically open browser
+    Timer(
+        1,
+        lambda: webbrowser.open(
+            f"http://127.0.0.1:{port}"
+        )
+    ).start()
+
+
+    app.run(
+
+        host="0.0.0.0",
+
+        port=port,
+
+        debug=True,
+
+        use_reloader=False
+
+    )

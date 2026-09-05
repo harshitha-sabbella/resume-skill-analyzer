@@ -1,128 +1,551 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>AI Resume Skill Gap Analyzer</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            text-align: center;
-        }
 
-        .container {
-            width: 55%;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            margin-top: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
 
-        h2 {
-            margin-bottom: 20px;
-        }
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
 
-        select, input[type="file"] {
-            padding: 8px;
-            margin-top: 10px;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
-        button {
-            padding: 10px 25px;
-            background-color: #007BFF;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+    <!-- External CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 
-        button:hover {
-            background-color: #0056b3;
-        }
-
-        .result-section {
-            margin-top: 30px;
-            text-align: left;
-        }
-
-        .skills-box {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 10px;
-        }
-
-        .matched {
-            color: green;
-        }
-
-        .missing {
-            color: red;
-        }
-
-        ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
-
-        li {
-            padding: 5px 0;
-        }
-
-        hr {
-            margin-top: 30px;
-        }
-    </style>
 </head>
+
+
 <body>
 
-<div class="container">
-    <h2>AI Resume Skill Gap Analyzer</h2>
+    <!-- Animated Background -->
+    <canvas id="particleCanvas"></canvas>
 
-    <form method="POST" enctype="multipart/form-data">
-        <label><b>Select Job Role:</b></label><br>
-        <select name="role">
-            <option>Python Developer</option>
-            <option>Web Developer</option>
-            <option>Data Analyst</option>
-            <option>Java Developer</option>
-        </select>
-        <br><br>
 
-        <input type="file" name="resume" required>
-        <br><br>
+    <div class="page-content">
 
-        <button type="submit">Analyze</button>
-    </form>
 
-    {% if score %}
-    <hr>
+        <!-- ==========================================
+             HEADER
+        =========================================== -->
 
-    <div class="result-section">
-        <h3>Match Score: {{ score }}%</h3>
+        <header class="header">
 
-        <div class="skills-box">
-            <h4 class="matched">Matched Skills</h4>
-            <ul>
-                {% for skill in matched %}
-                <li>✔ {{ skill }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+            <h1>
+                ✨ <span>AI</span> Resume Skill Gap Analyzer
+            </h1>
 
-        <div class="skills-box">
-            <h4 class="missing">Missing Skills</h4>
-            <ul>
-                {% for skill in missing %}
-                <li>✖ {{ skill }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+            <p>
+                Upload your resume and discover your skill match instantly
+            </p>
+
+        </header>
+
+
+        <!-- ==========================================
+             MAIN CARD
+        =========================================== -->
+
+        <main class="main-card">
+
+
+            <!-- ======================================
+                 INPUT FORM
+            ======================================= -->
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
+
+                <div class="input-grid">
+
+
+                    <!-- JOB ROLE -->
+
+                    <div class="input-card">
+
+                        <div class="step">
+
+                            <div class="step-number">
+                                1
+                            </div>
+
+                            <div class="step-title">
+                                Select Job Role
+                            </div>
+
+                        </div>
+
+
+                        <label for="role">
+                            Choose the role you're applying for
+                        </label>
+
+
+                        <select
+                            id="role"
+                            name="role"
+                            required>
+
+                            <option value="">
+                                Select Job Role
+                            </option>
+
+
+                            <option value="Python Developer"
+                                {% if role_selected == "Python Developer" %}
+                                    selected
+                                {% endif %}>
+                                Python Developer
+                            </option>
+
+
+                            <option value="Web Developer"
+                                {% if role_selected == "Web Developer" %}
+                                    selected
+                                {% endif %}>
+                                Web Developer
+                            </option>
+
+
+                            <option value="Data Analyst"
+                                {% if role_selected == "Data Analyst" %}
+                                    selected
+                                {% endif %}>
+                                Data Analyst
+                            </option>
+
+
+                            <option value="Java Developer"
+                                {% if role_selected == "Java Developer" %}
+                                    selected
+                                {% endif %}>
+                                Java Developer
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- RESUME UPLOAD -->
+
+                    <div class="input-card">
+
+                        <div class="step">
+
+                            <div class="step-number">
+                                2
+                            </div>
+
+                            <div class="step-title">
+                                Upload Resume
+                            </div>
+
+                        </div>
+
+
+                        <label for="resume">
+                            Upload your latest resume
+                        </label>
+
+
+                        <input
+                            id="resume"
+                            class="file-input"
+                            type="file"
+                            name="resume"
+                            accept=".pdf"
+                            required
+                        >
+
+                        <small>
+                            PDF files only
+                        </small>
+
+                    </div>
+
+
+                    <!-- ANALYZE -->
+
+                    <div class="input-card">
+
+                        <div class="step">
+
+                            <div class="step-number">
+                                3
+                            </div>
+
+                            <div class="step-title">
+                                Analyze Skills
+                            </div>
+
+                        </div>
+
+
+                        <label>
+                            Click below to analyze your resume
+                        </label>
+
+
+                        <button
+                            type="submit"
+                            class="analyze-button">
+
+                            ✨ Analyze Resume
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- ==========================================
+                 RESULTS
+            =========================================== -->
+
+            {% if score is not none %}
+
+            <section class="results">
+
+
+                <h2 class="results-title">
+                    Overall Match Score
+                </h2>
+
+
+                <!-- ======================================
+                     SCORE
+                ======================================= -->
+
+                <div class="score-section">
+
+
+                    <div
+                        class="donut"
+                        style="--score: {{ score }}%;">
+
+                        <div class="score-text">
+
+                            <span class="score-number">
+                                {{ score }}%
+                            </span>
+
+                            <span class="score-label">
+
+                                {% if score >= 80 %}
+                                    Excellent Match
+                                {% elif score >= 60 %}
+                                    Good Match
+                                {% elif score >= 40 %}
+                                    Moderate Match
+                                {% else %}
+                                    Needs Improvement
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="score-message">
+
+                        {% if score >= 80 %}
+
+                            <h3>
+                                🏆 Excellent Match!
+                            </h3>
+
+                            <p>
+                                Your resume contains most of the important
+                                skills required for this role. Keep building
+                                your experience and strengthen your profile.
+                            </p>
+
+                        {% elif score >= 60 %}
+
+                            <h3>
+                                🎯 Good Match!
+                            </h3>
+
+                            <p>
+                                You have several required skills.
+                                Improving the missing skills can increase
+                                your chances of getting selected.
+                            </p>
+
+                        {% elif score >= 40 %}
+
+                            <h3>
+                                📚 Moderate Match
+                            </h3>
+
+                            <p>
+                                Your resume has some relevant skills.
+                                Focus on learning the missing skills and
+                                add practical projects to your profile.
+                            </p>
+
+                        {% else %}
+
+                            <h3>
+                                🚀 Keep Improving!
+                            </h3>
+
+                            <p>
+                                There are several important skills missing
+                                from your resume. Start learning the
+                                recommended technologies step by step.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     SKILLS
+                ======================================= -->
+
+                <div class="skills-grid">
+
+
+                    <!-- MATCHED SKILLS -->
+
+                    <div class="skills-card matched">
+
+                        <div class="skills-header">
+
+                            <h3>
+                                ✓ Matched Skills
+                            </h3>
+
+                            <span class="count">
+                                {{ matched|length }} Skills
+                            </span>
+
+                        </div>
+
+
+                        {% if matched %}
+
+                            {% for skill in matched %}
+
+                            <div class="skill-item">
+
+                                <div class="skill-icon">
+                                    ✓
+                                </div>
+
+                                <span class="skill-name">
+                                    {{ skill|title }}
+                                </span>
+
+                                <div class="progress">
+
+                                    <div
+                                        class="progress-bar"
+                                        style="width: 100%;">
+                                    </div>
+
+                                </div>
+
+                                <span class="skill-percent">
+                                    100%
+                                </span>
+
+                            </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="empty-message">
+                                No matching skills found.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- MISSING SKILLS -->
+
+                    <div class="skills-card missing">
+
+                        <div class="skills-header">
+
+                            <h3>
+                                ✕ Missing Skills
+                            </h3>
+
+                            <span class="count">
+                                {{ missing|length }} Skills
+                            </span>
+
+                        </div>
+
+
+                        {% if missing %}
+
+                            {% for skill in missing %}
+
+                            <div class="skill-item">
+
+                                <div class="skill-icon">
+                                    ✕
+                                </div>
+
+                                <span class="skill-name">
+                                    {{ skill|title }}
+                                </span>
+
+                                <div class="progress">
+
+                                    <div
+                                        class="progress-bar"
+                                        style="width: 20%;">
+                                    </div>
+
+                                </div>
+
+                                <span class="skill-percent">
+                                    20%
+                                </span>
+
+                            </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="empty-message">
+                                🎉 No missing skills!
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     RECOMMENDATIONS
+                ======================================= -->
+
+                <div class="recommendations">
+
+                    <h3>
+                        💡 Recommended Next Steps
+                    </h3>
+
+
+                    <div class="recommendation-grid">
+
+
+                        <div class="recommendation">
+
+                            <div class="recommendation-icon">
+                                📚
+                            </div>
+
+                            <h4>
+                                Learn Missing Skills
+                            </h4>
+
+                            <p>
+                                Focus on learning the technologies
+                                currently missing from your resume.
+                            </p>
+
+                        </div>
+
+
+                        <div class="recommendation">
+
+                            <div class="recommendation-icon">
+                                ⚙️
+                            </div>
+
+                            <h4>
+                                Practice Through Projects
+                            </h4>
+
+                            <p>
+                                Build practical projects using the missing
+                                skills to improve your profile.
+                            </p>
+
+                        </div>
+
+
+                        <div class="recommendation">
+
+                            <div class="recommendation-icon">
+                                🚀
+                            </div>
+
+                            <h4>
+                                Improve Your Resume
+                            </h4>
+
+                            <p>
+                                Add relevant skills and project experience
+                                after gaining practical knowledge.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+
+        </main>
+
+
+        <!-- ==========================================
+             FOOTER
+        =========================================== -->
+
+        <footer>
+
+            <span>♥</span>
+
+            Keep learning, keep growing, and unlock your dream career!
+
+        </footer>
+
+
     </div>
 
-    {% endif %}
-</div>
+
+    <!-- External JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
+
 </html>
